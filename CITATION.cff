@@ -6,7 +6,7 @@ date-released: 2026-12-05
 authors:
   - family-names: "Anlea"
     given-names: "Research Team"
-repository-code: "https://github.com/Anlea/weathernext-nio-bench"
+repository-code: "https://github.com/AnleaMJ/WeatherIt"
 license: "Apache-2.0"
 keywords:
   - tropical-cyclones

@@ -1,6 +1,6 @@
 # weathernext-nio-bench
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Anlea/weathernext-nio-bench/blob/main/notebooks/01_wnc_nio_recalibration_demo.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AnleaMJ/WeatherIt/blob/main/notebooks/01_wnc_nio_recalibration_demo.ipynb)
 
 A reproducible, dual-framework scientific benchmark evaluating **Google DeepMind's WeatherNext Cyclones Mini** (`JAX/Haiku`), **SatWeave/PARDIG**, and **Cloudie** (`PyTorch`, [`Anlea/cloudie-weights`](https://huggingface.co/Anlea/cloudie-weights)) against **North Indian Ocean (NIO)** tropical cyclones, **IBTrACS v04r01** ground truth, and **INSAT-3D** infrared imagery.
 

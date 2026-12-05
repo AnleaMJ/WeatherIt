@@ -20,8 +20,8 @@ def build_colab_notebook(
 
     cell1_md = """# WeatherNext Cyclones Mini: NIO Rapid Intensification & Cross-Sensor OOD Demo
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Anlea/weathernext-nio-bench/blob/main/notebooks/01_wnc_nio_recalibration_demo.ipynb)
-[![GitHub](https://img.shields.io/badge/GitHub-weathernext--nio--bench-181717?logo=github)](https://github.com/Anlea/weathernext-nio-bench)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AnleaMJ/WeatherIt/blob/main/notebooks/01_wnc_nio_recalibration_demo.ipynb)
+[![GitHub](https://img.shields.io/badge/GitHub-AnleaMJ%2FWeatherIt-181717?logo=github)](https://github.com/AnleaMJ/WeatherIt)
 [![Hugging Face](https://img.shields.io/badge/HuggingFace-Anlea%2Fcloudie--weights-FFD21E?logo=huggingface)](https://huggingface.co/Anlea/cloudie-weights)
 
 `weathernext-nio-bench` evaluates Google DeepMind's **WeatherNext Cyclones Mini** (1.0° FGN) on North Indian Ocean (NIO) tropical cyclones undergoing Rapid Intensification (RI; ≥ 30 kt / 24h) under a strict zero-leakage `StratifiedGroupKFold` protocol. It applies finite-sample **Conformalized Quantile Regression (CQR)** to recover calibrated 90% prediction intervals across RI and Non-RI regimes while preserving 1-minute sustained wind standardization ($V_{1\\text{min}} = V_{3\\text{min}} / 0.88$). In parallel, it audits cross-sensor domain shift between **INSAT-3D** and **SatWeave** infrared imagery using GLCM texture descriptors, 2D Haar wavelets, an unbiased RBF $\\mathrm{MMD}^2$ permutation test, and Cloudie cross-sensor intensity residuals.
@@ -34,15 +34,15 @@ import sys
 from pathlib import Path
 
 IN_COLAB = "google.colab" in sys.modules
-if IN_COLAB and not Path("weathernext-nio-bench").exists():
+if IN_COLAB and not Path("WeatherIt").exists():
     subprocess.run(
-        ["git", "clone", "--depth", "1", "https://github.com/Anlea/weathernext-nio-bench.git"],
+        ["git", "clone", "--depth", "1", "https://github.com/AnleaMJ/WeatherIt.git"],
         check=True,
     )
 
 # Locate repository root regardless of notebook working directory
 REPO_ROOT = None
-for candidate in [Path.cwd(), Path.cwd().parent, Path("weathernext-nio-bench")]:
+for candidate in [Path.cwd(), Path.cwd().parent, Path("WeatherIt")]:
     if (candidate / "src").exists() and (candidate / "data" / "demo_bundle").exists():
         REPO_ROOT = candidate.resolve()
         break
