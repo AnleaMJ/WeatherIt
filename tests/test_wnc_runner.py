@@ -27,9 +27,16 @@ from src.models.wnc_mini_runner import (
 
 def test_framework_isolation_no_torch() -> None:
     """Verify importing wnc_mini_runner never imports torch and sets XLA preallocate."""
-    assert "torch" not in sys.modules
-    assert "jax" in sys.modules
-    assert os.environ.get("XLA_PYTHON_CLIENT_PREALLOCATE") == "false"
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import os, sys, src.models.wnc_mini_runner; "
+            "assert 'torch' not in sys.modules and 'jax' in sys.modules; "
+            "assert os.environ.get('XLA_PYTHON_CLIENT_PREALLOCATE') == 'false'",
+        ],
+        check=True,
+    )
 
 
 def test_prng_determinism_and_ensemble_diversity() -> None:
@@ -214,4 +221,3 @@ def test_cli_dry_run_synthetic_end_to_end(tmp_path: Path) -> None:
     assert len(df) == 9 * 5 * 20
     assert {"2023129N08091", "2023156N10067", "2020136N10088"}.issubset(set(df["storm_id"]))
     assert df["lead_hr"].max() == 120
-    assert "torch" not in sys.modules

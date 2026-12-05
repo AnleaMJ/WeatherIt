@@ -184,6 +184,13 @@ def _normalize_ir_crop(crop_k: np.ndarray) -> np.ndarray:
     return (arr - 245.0) / 35.0
 
 
+def _decode_str(val: Any) -> str:
+    """Decode bytes/np.bytes_ cleanly into a stripped str."""
+    if isinstance(val, (bytes, bytearray, np.bytes_)):
+        return val.decode("utf-8", errors="replace").strip()
+    return str(val).strip()
+
+
 def _load_sensor_crops(crops_dir: Path, sensor: str) -> list[tuple[str, pd.Timestamp, np.ndarray]]:
     """Load (storm_id, utc_time, crop_100x100) tuples for a given sensor from NetCDF or NPZ."""
     crops_dir = Path(crops_dir)
@@ -203,7 +210,7 @@ def _load_sensor_crops(crops_dir: Path, sensor: str) -> list[tuple[str, pd.Times
                 utc_times = ds["utc_time"].values
                 samples: list[tuple[str, pd.Timestamp, np.ndarray]] = []
                 for idx in range(data.shape[0]):
-                    sid = str(storm_ids[idx])
+                    sid = _decode_str(storm_ids[idx])
                     ts = snap_to_synoptic_utc(pd.Timestamp(utc_times[idx]))
                     samples.append((sid, ts, data[idx]))
                 return samples

@@ -52,6 +52,13 @@ def load_conformal_yaml(config_path: str | Path) -> EvalConformalYamlConfig:
     return EvalConformalYamlConfig.model_validate(section)
 
 
+def _decode_str(val: Any) -> str:
+    """Decode bytes/np.bytes_ cleanly into a stripped str."""
+    if isinstance(val, (bytes, bytearray, np.bytes_)):
+        return val.decode("utf-8", errors="replace").strip()
+    return str(val).strip()
+
+
 def _load_crops_mapping_from_netcdf(nc_path: Path) -> dict[str, np.ndarray]:
     """Load paired IR crops from NetCDF keyed by 'storm_id|iso_utc_time'."""
     if not nc_path.exists():
@@ -64,7 +71,7 @@ def _load_crops_mapping_from_netcdf(nc_path: Path) -> dict[str, np.ndarray]:
 
         crops: dict[str, np.ndarray] = {}
         for idx in range(data.shape[0]):
-            key = f"{storm_ids[idx]}|{utc_times[idx].isoformat()}"
+            key = f"{_decode_str(storm_ids[idx])}|{utc_times[idx].isoformat()}"
             crops[key] = data[idx]
     return crops
 

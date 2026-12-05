@@ -1,0 +1,80 @@
+# ==========================================
+# Python & Packaging
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# ==========================================
+# Jupyter & Notebooks
+# ==========================================
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# ==========================================
+# Heavy ML Checkpoints, Weights & Caches
+# ==========================================
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+.cache/
+wandb/
+mlruns/
+
+# ==========================================
+# Heavy Geospatial / Raw Data Artefacts
+# ==========================================
+*.nc
+*.nc4
+*.h5
+*.hdf5
+*.grib
+*.grib2
+*.zarr/
+data/raw/
+data/crops/
+data/cache/
+data/outputs/
+
+# Explicitly keep lightweight public artefacts
+!data/demo_bundle/
+!data/demo_bundle/**
+!figures/
+!figures/**
+
+# ==========================================
+# Logs, Secrets & OS / IDE Clutter
+# ==========================================
+*.log
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+$null

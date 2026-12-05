@@ -240,6 +240,7 @@ def test_end_to_end_cloudie_and_run_eval_smoke(tmp_path: Path) -> None:
 
     df_ci = pd.read_parquet(cloudie_insat_pq)
     assert list(df_ci.columns) == CLOUDIE_SCHEMA_COLUMNS
+    assert df_ci["storm_id"].iloc[0] == "2023100N10080"
     assert not df_ci.isna().any().any()
     assert (df_ci["vmax_pred_1min_kt"] >= 0.0).all()
     assert (df_ci["mc_std_kt"] > 0.0).all()
@@ -262,6 +263,9 @@ def test_end_to_end_cloudie_and_run_eval_smoke(tmp_path: Path) -> None:
 
     for key in ("cqr_oof_path", "cqr_summary_path", "ood_feature_drift_path", "ood_scores_path"):
         assert Path(result[key]).exists()
+
+    ood_df = pd.read_parquet(result["ood_scores_path"])
+    assert not ood_df["pred_residual_kt"].isna().any()
 
     expected_figs = [
         fig_dir / "reliability_diagram.png",

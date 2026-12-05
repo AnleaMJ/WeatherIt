@@ -95,11 +95,13 @@ def test_ibtracs_csv_loader_priority_and_parquet_schema(tmp_path: Path) -> None:
 
 
 def test_nio_storms_config_loads_mocha_and_biparjoy() -> None:
-    """Verify configs/nio_storms.yaml parses with Mocha and Biparjoy metadata."""
+    """Verify configs/nio_storms.yaml parses with Mocha, Biparjoy, and NIO RI storms."""
     storms = load_storm_configs(Path("configs/nio_storms.yaml"))
-    names = {s.name for s in storms}
-    assert {"MOCHA", "BIPARJOY"}.issubset(names)
-    assert all(s.basin == "NI" and s.season == 2023 for s in storms)
+    by_name = {s.name: s for s in storms}
+    assert {"MOCHA", "BIPARJOY"}.issubset(by_name.keys())
+    assert by_name["MOCHA"].season == 2023
+    assert by_name["BIPARJOY"].season == 2023
+    assert all(s.basin == "NI" and 2019 <= s.season <= 2025 for s in storms)
 
 
 def test_synoptic_utc_snapping_and_rejection() -> None:

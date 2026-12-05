@@ -3,7 +3,7 @@ export XLA_PYTHON_CLIENT_PREALLOCATE=false
 PYTHON ?= python
 PYTEST ?= $(PYTHON) -m pytest
 
-.PHONY: test-phase1 smoke-nio test-phase2 infer-wnc-dev infer-cloudie run-eval test-phase34
+.PHONY: test-phase1 smoke-nio test-phase2 infer-wnc-dev infer-cloudie run-eval test-phase34 build-bundle test-phase5
 
 test-phase1:
 	$(PYTEST) tests/test_aligner.py -v
@@ -26,3 +26,9 @@ run-eval:
 
 test-phase34:
 	$(PYTEST) tests/test_phase34.py -v
+
+build-bundle:
+	$(PYTHON) -m src.pipeline.build_demo_bundle
+
+test-phase5:
+	$(PYTEST) tests/test_phase5.py -v
