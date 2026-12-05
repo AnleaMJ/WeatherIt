@@ -5,6 +5,14 @@
 
 A reproducible, dual-framework scientific benchmark evaluating **Google DeepMind's WeatherNext Cyclones Mini** (`JAX/Haiku`), **SatWeave/PARDIG**, and **Cloudie** (`PyTorch`, [`Anlea/cloudie-weights`](https://huggingface.co/Anlea/cloudie-weights)) against **North Indian Ocean (NIO)** tropical cyclones, **IBTrACS v04r01** ground truth, and **INSAT-3D** infrared imagery.
 
+## 50-Member NIO Benchmark Highlights (`WeatherNextCyclones_Mini_<2023.npz` + ARCO-ERA5)
+
+Evaluated across 9 NIO cyclones (2019–2023, with 2023 storms Mocha, Biparjoy, and Tej strictly out-of-sample) initialized from $1.0^\circ$ ARCO-ERA5 (`0°–30°N, 45°–100°E`) and calibrated via 3-fold storm-grouped CQR (zero `storm_id` leakage):
+
+- **MACE reduced from 26.88% (raw) to 1.55% (calibrated)** across 50%–95% nominal coverage targets (e.g., 90% target improves from **61.4% raw → 92.8% calibrated**).
+- **90%-Target Lead-Time Coverage (`All`):** 24h **33.3% → 88.9%** (25.2 → 69.9 kt), 48h **66.7% → 88.9%** (64.9 → 108.7 kt), 72h **87.5% → 100.0%** (84.6 → 128.3 kt), 120h **66.7% → 100.0%** (110.6 → 155.4 kt).
+- **RI Regime Gap Identified:** Non-RI reaches **100.0%** calibrated coverage at 24h/48h, while Rapid Intensification (RI) remains at **75.0%** (24h) and **85.7%** (48h)—motivating Mondrian / regime-conditional CQR.
+
 ## Core Engineering Guarantees
 
 1. **Strict Framework Isolation:** `jax` and `torch` never share a Python process. `src/models/wnc_mini_runner.py` (JAX) and `src/models/cloudie_runner.py` (PyTorch) execute as standalone CLI entry points communicating solely via Parquet and NetCDF/Zarr artefacts (`XLA_PYTHON_CLIENT_PREALLOCATE=false`).
@@ -56,6 +64,8 @@ make test-phase5
 ```
 
 ## Key Benchmark Figures
+
+![Reliability Diagram](figures/reliability_diagram.png)
 
 ![RI Coverage and Sharpness](figures/ri_coverage_sharpness.png)
 

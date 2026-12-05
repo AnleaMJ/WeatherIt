@@ -50,7 +50,7 @@ class WNCModelConfig(BaseModel):
     model_name: str = "weathernext_cyclones_mini"
     framework: str = "jax"
     gcs_bucket: str = "dm_graphcast"
-    checkpoint_path: str = "params/WeatherNextCyclones_Mini_2024.npz"
+    checkpoint_path: str = "weathernext2/params/WeatherNextCyclones_Mini_<2023.npz"
     cache_dir: str = "data/checkpoints"
     resolution_deg: float = Field(default=1.0, gt=0.0)
     step_hours: int = Field(default=6, gt=0)
@@ -116,19 +116,22 @@ def _deserialize_npz_checkpoint(npz_path: Path) -> tuple[dict[str, Any], dict[st
     """Deserialize a WeatherNext/GraphCast .npz checkpoint into config + JAX pytree."""
     try:
         from weathernext.utils import checkpoint as wn_checkpoint  # type: ignore[import-not-found]
+        from weathernext.weathernext2 import fgn  # type: ignore[import-not-found]
 
         with npz_path.open("rb") as handle:
-            ckpt = wn_checkpoint.load(handle, wn_checkpoint.CheckPoint)
+            ckpt = wn_checkpoint.load(handle, fgn.CheckPoint)
         params_tree = jax.tree_util.tree_map(jnp.asarray, ckpt.params)
+        raw_model_cfg = getattr(ckpt, "model_config", {}) or {}
+        raw_task_cfg = getattr(ckpt, "task_config", {}) or {}
         model_cfg = (
-            ckpt.model_config.__dict__
-            if hasattr(ckpt.model_config, "__dict__")
-            else dict(ckpt.model_config)
+            raw_model_cfg.__dict__
+            if hasattr(raw_model_cfg, "__dict__")
+            else dict(raw_model_cfg)
         )
         task_cfg = (
-            ckpt.task_config.__dict__
-            if hasattr(ckpt.task_config, "__dict__")
-            else dict(ckpt.task_config)
+            raw_task_cfg.__dict__
+            if hasattr(raw_task_cfg, "__dict__")
+            else dict(raw_task_cfg)
         )
         return model_cfg, task_cfg, params_tree
     except ImportError:
@@ -167,7 +170,10 @@ def load_wnc_mini_checkpoint(
     """Stream 1.0-deg WeatherNext Cyclones Mini .npz weights from GCS and cache locally."""
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    local_path = cache_dir / Path(checkpoint_path).name
+    local_name = Path(checkpoint_path).name
+    if os.name == "nt":
+        local_name = local_name.replace("<", "lt_")
+    local_path = cache_dir / local_name
 
     if not local_path.exists():
         remote_uri = f"{gcs_bucket.rstrip('/')}/{checkpoint_path.lstrip('/')}"
@@ -192,6 +198,11 @@ def prepare_initial_conditions(
     snapped_init = snap_to_synoptic_utc(init_time_utc)
 
     era5_path = storm_row.get("era5_path")
+    if not era5_path and not dry_run_synthetic and "storm_id" in storm_row:
+        auto_path = Path("data/era5") / f"{storm_row['storm_id']}_init_1deg.nc"
+        if auto_path.exists():
+            era5_path = auto_path
+
     if era5_path and not dry_run_synthetic:
         src_path = Path(str(era5_path))
         if not src_path.exists():
@@ -299,10 +310,23 @@ def _extract_initial_storm_state(init_ds: xr.Dataset) -> tuple[float, float, flo
     lats = np.asarray(init_ds["latitude"].values, dtype=np.float64)
     lons = np.asarray(init_ds["longitude"].values, dtype=np.float64)
 
-    min_idx = np.unravel_index(int(np.argmin(msl)), msl.shape)
+    # Restrict vortex center & wind search to North Indian Ocean (0-30N, 45-100E)
+    lons_360 = np.mod(lons, 360.0)
+    nio_lat_mask = (lats >= 0.0) & (lats <= 30.0)
+    nio_lon_mask = (lons_360 >= 45.0) & (lons_360 <= 100.0)
+    nio_mask = nio_lat_mask[:, None] & nio_lon_mask[None, :]
+
+    if np.any(nio_mask):
+        masked_msl = np.where(nio_mask, msl, np.inf)
+        wind_mag = np.where(nio_mask, np.hypot(u10, v10), 0.0)
+    else:
+        masked_msl = msl
+        wind_mag = np.hypot(u10, v10)
+
+    min_idx = np.unravel_index(int(np.argmin(masked_msl)), msl.shape)
     lat0 = float(lats[min_idx[0]])
     lon0 = float(lons[min_idx[1]])
-    wind_kt = float(np.max(np.hypot(u10, v10)) * MPS_TO_KT)
+    wind_kt = float(np.max(wind_mag) * MPS_TO_KT)
     mslp0 = float(msl[min_idx] / 100.0)
     return lat0, lon0, wind_kt, mslp0
 
