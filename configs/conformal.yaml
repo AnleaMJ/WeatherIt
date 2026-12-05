@@ -1,0 +1,13 @@
+# Conformal calibration & zero-leakage cross-validation configuration
+conformal:
+  alphas: [0.05, 0.10, 0.20, 0.30, 0.50]
+  primary_alpha: 0.10
+  n_splits: 5
+  random_state: 42
+  min_calib_samples: 10
+  group_column: "storm_id"
+  stratify_target: "vmax_1min_kt"
+  saffir_simpson_bins_kt: [0, 34, 64, 83, 96, 113, 137, 300]
+  wind_standard: "1min_sustained_kt"
+  imd_wmo_conversion_factor: 0.88
+  synoptic_hours_utc: [0, 6, 12, 18]
