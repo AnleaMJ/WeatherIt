@@ -24,6 +24,7 @@ core = [
     "scikit-image>=0.22",
     "PyWavelets>=1.5",
     "scipy>=1.11",
+    "scikit-learn>=1.4",
     "matplotlib>=3.8",
 ]
 jax = [
