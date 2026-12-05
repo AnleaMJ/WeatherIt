@@ -114,7 +114,7 @@ def plot_reliability_diagram(
     )
 
     ax.set_xlim(0.45, 1.0)
-    ax.set_ylim(0.45, 1.0)
+    ax.set_ylim(0.20, 1.02)
     ax.set_xlabel("Nominal Coverage ($1 - \\alpha$)")
     ax.set_ylabel("Empirical Coverage (Held-Out NIO Storms)")
     ax.set_title(title)
